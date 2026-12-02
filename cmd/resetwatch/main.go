@@ -9,7 +9,9 @@ import (
 	"os"
 	"os/signal"
 	"path/filepath"
+	"runtime"
 	"strings"
+	"syscall"
 	"time"
 
 	"resetwatch/internal/codex"
@@ -25,7 +27,7 @@ const usage = `Usage
   resetwatch                                Open the dashboard
   resetwatch check                          Check enabled providers read-only
   resetwatch run [--dry-run] [--notify] [--auto-redeem-codex]
-  resetwatch watch install|status|uninstall  Manage Windows desktop reminders
+  resetwatch watch install|status|uninstall  Manage Windows or Linux sign-in watcher
   resetwatch notify test                    Send a Windows test notification
   resetwatch configure [--codex=true|false] [--claude=true|false] [--auto-redeem-codex=true|false]
   resetwatch claude --expires <RFC3339>
@@ -36,7 +38,7 @@ const usage = `Usage
 var version = "dev"
 
 func main() {
-	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt)
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 	if err := execute(ctx, os.Args[1:], os.Stdout, codex.Open); err != nil {
 		fmt.Fprintln(os.Stderr, err)
@@ -85,9 +87,9 @@ func run(ctx context.Context, out io.Writer, store local.Store, open reset.Open,
 	dry := flags.Bool("dry-run", false, "show planned Codex redemption without sending it")
 	auto := flags.Bool("auto-redeem-codex", false, "override the saved Codex auto-redemption setting for this run")
 	notify := flags.Bool("notify", false, "show desktop deadline reminders on Windows")
-	background := flags.Bool("background", false, "run the Windows sign-in watcher")
-	home := flags.String("home", "", "data directory for the Windows sign-in task")
-	codexBin := flags.String("codex-bin", "", "Codex executable for the Windows sign-in task")
+	background := flags.Bool("background", false, "run the installed sign-in watcher")
+	home := flags.String("home", "", "data directory for the installed watcher")
+	codexBin := flags.String("codex-bin", "", "Codex executable for the installed watcher")
 	if err := parse(flags, args); err != nil {
 		return flagResult(err)
 	}
@@ -104,15 +106,23 @@ func run(ctx context.Context, out io.Writer, store local.Store, open reset.Open,
 		opts.Notify = desktop.Notify
 	}
 	if *background {
-		if !*notify || *dry || !opts.UseSavedAutoCodex || !filepath.IsAbs(*home) || (*codexBin != "" && !filepath.IsAbs(*codexBin)) {
-			return errors.New("background mode uses the saved settings and requires --notify and an absolute --home")
+		if !desktop.WatcherSupported() {
+			return desktop.ErrWatcherUnsupported
+		}
+		if *dry || !opts.UseSavedAutoCodex || !filepath.IsAbs(*home) || (*codexBin != "" && !filepath.IsAbs(*codexBin)) {
+			return errors.New("background mode requires saved settings and absolute paths for --home and --codex-bin")
+		}
+		if runtime.GOOS == "windows" && !*notify {
+			return errors.New("Windows background mode requires --notify")
 		}
 		store = local.Store(filepath.Clean(*home))
 		if *codexBin != "" {
 			open = func(ctx context.Context) (reset.Session, error) { return codex.OpenPath(ctx, *codexBin) }
 		}
-		desktop.DetachConsole()
-		out = io.Discard
+		if runtime.GOOS == "windows" {
+			desktop.DetachConsole()
+			out = io.Discard
+		}
 	} else if *home != "" || *codexBin != "" {
 		return errors.New("--home and --codex-bin are for the background watcher")
 	}
@@ -124,7 +134,11 @@ func run(ctx context.Context, out io.Writer, store local.Store, open reset.Open,
 	} else if !opts.UseSavedAutoCodex {
 		mode = "reminders only"
 	}
-	fmt.Fprintf(out, "ResetWatch is watching (%s). Press Ctrl+C to stop.\n", mode)
+	if *background {
+		fmt.Fprintf(out, "ResetWatch watcher started (%s).\n", mode)
+	} else {
+		fmt.Fprintf(out, "ResetWatch is watching (%s). Press Ctrl+C to stop.\n", mode)
+	}
 	return watch.Run(ctx, store, open, out, opts)
 }
 
@@ -140,12 +154,20 @@ func desktopWatch(ctx context.Context, out io.Writer, store local.Store, args []
 	if err != nil {
 		return err
 	}
+	watcher := "Sign-in watcher"
+	if runtime.GOOS == "windows" {
+		watcher = "Windows sign-in watcher"
+	}
 	if action == "uninstall" {
-		fmt.Fprintln(out, "Windows sign-in watcher removed.")
+		fmt.Fprintln(out, watcher+" removed.")
 		return nil
 	}
-	fmt.Fprintln(out, "Windows sign-in watcher. "+task.String())
-	fmt.Fprintln(out, report.Reminders(store))
+	fmt.Fprintln(out, watcher+". "+task.String())
+	if runtime.GOOS == "windows" {
+		fmt.Fprintln(out, report.Reminders(store))
+	} else if task.State != "" {
+		fmt.Fprintln(out, "View logs with journalctl --user -u 'resetwatch-*.service'")
+	}
 	return nil
 }
 

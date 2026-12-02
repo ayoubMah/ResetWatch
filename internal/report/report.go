@@ -105,6 +105,9 @@ func CodexStatus(snapshot reset.Snapshot, now time.Time) []string {
 
 func Reminders(store local.Store) string {
 	if !desktop.Supported() {
+		if desktop.WatcherSupported() {
+			return "Watcher: run resetwatch watch status."
+		}
 		return "Reminders: run resetwatch run to watch deadlines in a terminal."
 	}
 	active, err := store.InUse(local.ReminderLock)

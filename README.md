@@ -49,8 +49,8 @@ On Windows, press **t** in the sample to send a labeled test notification.
 Press **s** again to return to the dashboard.
 
 On Linux and macOS, build with `go build -o resetwatch ./cmd/resetwatch` and
-launch `./resetwatch`. Run `./resetwatch run` in a separate terminal to keep
-watching after you close the dashboard.
+launch `./resetwatch`. Run `./resetwatch run` in a separate terminal or
+[install the Linux watcher](#watch-in-the-background-on-linux).
 
 ## At the keyboard
 
@@ -86,6 +86,24 @@ Reminders appear under **ResetWatch** in Windows Notification Center, with the
 deadline and reset name on separate lines. Claude reminders include an
 **Open Claude Usage** button. Windows controls banner display through its
 notification settings. [Windows app notifications](https://learn.microsoft.com/en-us/windows/apps/develop/notifications/app-notifications/app-notifications-content)
+
+## Watch in the background on Linux
+
+From a normal signed-in Linux account with a systemd user service manager,
+build or install ResetWatch at a stable path and use these commands.
+
+```sh
+./resetwatch watch install
+./resetwatch watch status
+journalctl --user -u 'resetwatch-*.service'
+```
+
+The service starts now and at sign-in, using the same profile and Codex
+sign-in as the CLI. Re-run `watch install` after moving ResetWatch, updating
+Codex's path, or changing `CODEX_HOME`. Use `watch uninstall` to stop and
+remove the service. Linux watcher events appear in Activity and the user
+journal. If your session has no systemd user manager, use `./resetwatch run`
+in a terminal. [systemctl user services](https://www.freedesktop.org/software/systemd/man/latest/systemctl.html)
 
 ## Add a Claude deadline
 
@@ -134,7 +152,7 @@ without a saved preference uses reminders only.
 ```
 
 One active watcher can use each local data directory. Dry runs can run beside
-it. To switch from the Windows sign-in watcher to an active foreground watcher,
+it. To switch from an installed sign-in watcher to an active foreground watcher,
 run `watch uninstall` first. Run `watch install` again after stopping the
 foreground watcher to resume the saved settings at sign-in.
 

@@ -1,15 +1,19 @@
-// Package desktop connects ResetWatch to Windows reminders and Task Scheduler.
+// Package desktop connects ResetWatch to desktop services.
 package desktop
 
 import (
 	"context"
 	"errors"
 	"fmt"
+	"runtime"
 
 	"resetwatch/internal/notice"
 )
 
 var ErrUnsupported = errors.New("desktop reminders are available on Windows")
+var ErrWatcherUnsupported = errors.New("installed watchers are available on Windows and Linux")
+
+func WatcherSupported() bool { return runtime.GOOS == "windows" || runtime.GOOS == "linux" }
 
 func TestNotification(ctx context.Context) error {
 	return Notify(ctx, notice.Message{
@@ -36,8 +40,10 @@ func (t Task) String() string {
 		if t.LastResult != 0 && t.LastResult != 267011 { // SCHED_S_TASK_HAS_NOT_RUN
 			return fmt.Sprintf("Installed, currently stopped (last result 0x%X). Run resetwatch watch install to restart it.", t.LastResult)
 		}
-		return "Installed. Starts at Windows sign-in."
+		return "Installed. Starts at sign-in."
+	case "Failed":
+		return "Installed, but the watcher failed. Run resetwatch watch install to retry."
 	default:
-		return "Installed. Task Scheduler state: " + t.State + "."
+		return "Installed. Watcher state: " + t.State + "."
 	}
 }
