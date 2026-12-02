@@ -111,7 +111,7 @@ func TestFailedLinuxInstallRestoresPriorUnit(t *testing.T) {
 		if _, err := w.apply(t.Context(), "install", home, linuxUnitMarker+"new"); err == nil || !strings.Contains(err.Error(), "fixture start failed") {
 			t.Fatalf("missing start failure: %v", err)
 		}
-		final, err := readManagedUnit(path)
+		final, err := readManagedWatchFile(path, linuxUnitMarker)
 		if err != nil || final != previous {
 			t.Fatalf("rollback file = %q, err=%v, want %q", final, err, previous)
 		}

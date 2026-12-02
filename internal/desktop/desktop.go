@@ -11,9 +11,11 @@ import (
 )
 
 var ErrUnsupported = errors.New("desktop reminders are available on Windows")
-var ErrWatcherUnsupported = errors.New("installed watchers are available on Windows and Linux")
+var ErrWatcherUnsupported = errors.New("installed watchers are available on Windows, Linux, and macOS")
 
-func WatcherSupported() bool { return runtime.GOOS == "windows" || runtime.GOOS == "linux" }
+func WatcherSupported() bool {
+	return runtime.GOOS == "windows" || runtime.GOOS == "linux" || runtime.GOOS == "darwin"
+}
 
 func TestNotification(ctx context.Context) error {
 	return Notify(ctx, notice.Message{

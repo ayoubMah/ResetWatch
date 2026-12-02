@@ -27,7 +27,7 @@ const usage = `Usage
   resetwatch                                Open the dashboard
   resetwatch check                          Check enabled providers read-only
   resetwatch run [--dry-run] [--notify] [--auto-redeem-codex]
-  resetwatch watch install|status|uninstall  Manage Windows or Linux sign-in watcher
+  resetwatch watch install|status|uninstall  Manage the sign-in watcher
   resetwatch notify test                    Send a Windows test notification
   resetwatch configure [--codex=true|false] [--claude=true|false] [--auto-redeem-codex=true|false]
   resetwatch claude --expires <RFC3339>
@@ -163,10 +163,17 @@ func desktopWatch(ctx context.Context, out io.Writer, store local.Store, args []
 		return nil
 	}
 	fmt.Fprintln(out, watcher+". "+task.String())
-	if runtime.GOOS == "windows" {
+	switch runtime.GOOS {
+	case "windows":
 		fmt.Fprintln(out, report.Reminders(store))
-	} else if task.State != "" {
-		fmt.Fprintln(out, "View logs with journalctl --user -u 'resetwatch-*.service'")
+	case "linux":
+		if task.State != "" {
+			fmt.Fprintln(out, "View logs with journalctl --user -u 'resetwatch-*.service'")
+		}
+	case "darwin":
+		if task.State != "" {
+			fmt.Fprintln(out, "Watcher log:", filepath.Join(string(store), desktop.LaunchAgentLogName))
+		}
 	}
 	return nil
 }

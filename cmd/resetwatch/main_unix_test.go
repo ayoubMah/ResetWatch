@@ -1,3 +1,5 @@
+//go:build linux || darwin
+
 package main
 
 import (
@@ -10,7 +12,7 @@ import (
 	"resetwatch/internal/reset"
 )
 
-func TestLinuxBackgroundUsesExplicitProfileAndLogsToStdout(t *testing.T) {
+func TestUnixBackgroundUsesExplicitProfileAndLogsToStdout(t *testing.T) {
 	defaultStore := local.Store(t.TempDir())
 	t.Setenv("RESETWATCH_HOME", string(defaultStore))
 	if err := defaultStore.Configure(func(cfg *local.Config) { cfg.Codex = false }); err != nil {

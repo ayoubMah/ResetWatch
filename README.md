@@ -50,7 +50,8 @@ Press **s** again to return to the dashboard.
 
 On Linux and macOS, build with `go build -o resetwatch ./cmd/resetwatch` and
 launch `./resetwatch`. Run `./resetwatch run` in a separate terminal or
-[install the Linux watcher](#watch-in-the-background-on-linux).
+install the sign-in watcher on [Linux](#watch-in-the-background-on-linux)
+or [macOS](#watch-in-the-background-on-macos).
 
 ## At the keyboard
 
@@ -104,6 +105,22 @@ Codex's path, or changing `CODEX_HOME`. Use `watch uninstall` to stop and
 remove the service. Linux watcher events appear in Activity and the user
 journal. If your session has no systemd user manager, use `./resetwatch run`
 in a terminal. [systemctl user services](https://www.freedesktop.org/software/systemd/man/latest/systemctl.html)
+
+## Watch in the background on macOS
+
+From your signed-in macOS desktop account, build or install ResetWatch at a
+stable path and use these commands.
+
+```sh
+./resetwatch watch install
+./resetwatch watch status
+./resetwatch watch uninstall
+```
+
+The LaunchAgent uses your saved ResetWatch profile and your local Codex
+sign-in. It starts when installed and at login. Use `watch status` to find
+the local watcher log. Re-run `watch install` after moving binaries or changing
+your Codex profile path. [Apple LaunchAgents](https://support.apple.com/guide/terminal/script-management-with-launchd-apdc6c1077b-5d5d-4d35-9c19-60f2397b2369/mac)
 
 ## Add a Claude deadline
 

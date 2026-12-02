@@ -2,7 +2,6 @@ package desktop
 
 import (
 	"context"
-	"crypto/sha256"
 	"errors"
 	"fmt"
 	"os"
@@ -12,7 +11,6 @@ import (
 	"strings"
 	"time"
 
-	"resetwatch/internal/codex"
 	"resetwatch/internal/local"
 )
 
@@ -45,39 +43,16 @@ func Watch(ctx context.Context, operation, home string) (Task, error) {
 	if operation != "install" {
 		return w.apply(ctx, operation, home, "")
 	}
-	executable, err := os.Executable()
+	command, err := resolveWatchCommand(home)
 	if err != nil {
 		return Task{}, err
 	}
-	codexBin, err := codex.Find()
-	if err != nil {
-		codexBin = ""
-	} else if !filepath.IsAbs(codexBin) {
-		codexBin, err = filepath.Abs(codexBin)
-		if err != nil {
-			return Task{}, err
-		}
-	}
-	codexHome := os.Getenv("CODEX_HOME")
-	if codexHome != "" {
-		codexHome, err = filepath.Abs(codexHome)
-		if err != nil {
-			return Task{}, err
-		}
-	}
-	var path []string
-	for _, entry := range filepath.SplitList(os.Getenv("PATH")) {
-		if filepath.IsAbs(entry) {
-			path = append(path, entry)
-		}
-	}
-	unit := renderLinuxUnit(executable, home, codexBin, codexHome, strings.Join(path, ":"))
+	unit := renderLinuxUnit(command.executable, home, command.codexBin, command.codexHome, command.path)
 	return w.apply(ctx, operation, home, unit)
 }
 
 func linuxUnitName(home string) string {
-	sum := sha256.Sum256([]byte(filepath.Clean(home)))
-	return fmt.Sprintf("resetwatch-%x.service", sum[:8])
+	return "resetwatch-" + watchProfileID(home) + ".service"
 }
 
 func renderLinuxUnit(executable, home, codexBin, codexHome, path string) string {
@@ -103,7 +78,7 @@ func renderLinuxUnit(executable, home, codexBin, codexHome, path string) string 
 func (w linuxWatcher) apply(ctx context.Context, operation, home, unit string) (Task, error) {
 	name := linuxUnitName(home)
 	path := filepath.Join(w.dir, name)
-	previous, err := readManagedUnit(path)
+	previous, err := readManagedWatchFile(path, linuxUnitMarker)
 	if err != nil {
 		return Task{}, err
 	}
@@ -119,7 +94,7 @@ func (w linuxWatcher) apply(ctx context.Context, operation, home, unit string) (
 	}
 	switch operation {
 	case "install":
-		if err := writeLinuxUnit(path, unit); err != nil {
+		if err := writeWatchFile(path, unit); err != nil {
 			return Task{}, err
 		}
 		err := w.run(ctx, []string{"daemon-reload"}, []string{"enable", name}, []string{"restart", name})
@@ -201,7 +176,7 @@ func (w linuxWatcher) restore(ctx context.Context, name, path, previous string, 
 		}
 		return w.run(ctx, []string{"daemon-reload"})
 	}
-	if err := writeLinuxUnit(path, previous); err != nil {
+	if err := writeWatchFile(path, previous); err != nil {
 		return err
 	}
 	enable, start := "disable", "stop"
@@ -221,44 +196,6 @@ func (w linuxWatcher) run(ctx context.Context, commands ...[]string) error {
 		}
 	}
 	return nil
-}
-
-func readManagedUnit(path string) (string, error) {
-	info, err := os.Lstat(path)
-	if errors.Is(err, os.ErrNotExist) {
-		return "", nil
-	}
-	if err != nil {
-		return "", err
-	}
-	if !info.Mode().IsRegular() {
-		return "", fmt.Errorf("refusing to change non-regular unit file %s", path)
-	}
-	data, err := os.ReadFile(path)
-	if err != nil {
-		return "", err
-	}
-	if !strings.HasPrefix(string(data), linuxUnitMarker) {
-		return "", fmt.Errorf("refusing to change a unit file without the ResetWatch marker: %s", path)
-	}
-	return string(data), nil
-}
-
-func writeLinuxUnit(path, body string) error {
-	dir := filepath.Dir(path)
-	if err := os.MkdirAll(dir, 0700); err != nil {
-		return err
-	}
-	file, err := os.CreateTemp(dir, ".resetwatch-unit-*")
-	if err != nil {
-		return err
-	}
-	defer os.Remove(file.Name())
-	_, writeErr := file.WriteString(body)
-	if err := errors.Join(writeErr, file.Close()); err != nil {
-		return err
-	}
-	return os.Rename(file.Name(), path)
 }
 
 func systemctl(ctx context.Context, args ...string) (string, error) {

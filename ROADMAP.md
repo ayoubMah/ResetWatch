@@ -8,10 +8,9 @@ running in your user session and try to redeem eligible free Codex resets in
 their final **60 seconds**.
 
 Today the CLI and TUI can be built for all three platforms. Windows has an
-installed sign-in watcher and desktop notifications. Linux has systemd user
-watcher commands and still supports a foreground watcher. macOS users keep
-`resetwatch run` open in a separate terminal. Native desktop qualification is
-part of this milestone.
+installed sign-in watcher and desktop notifications. The Linux and macOS CLIs
+have sign-in watcher commands and both support foreground watching. Native
+desktop qualification is part of this milestone.
 
 | Platform | Release target | First environment to qualify |
 | --- | --- | --- |
@@ -39,7 +38,7 @@ Usage for redemption. [Codex App Server](https://developers.openai.com/codex/app
    installation without a usable user service manager can use the foreground
    watcher.
    [systemctl user services](https://www.freedesktop.org/software/systemd/man/latest/systemctl.html)
-3. **Add the same watcher commands on macOS.** Use a per-user LaunchAgent.
+3. **Qualify the macOS watcher.** The CLI implements a per-user LaunchAgent.
    Verify startup after login, status, and removal from a normal signed-in
    desktop account. Document the background-item and notification settings
    users see during setup. [Apple LaunchAgents](https://developer.apple.com/library/archive/documentation/MacOSX/Conceptual/BPSystemStartup/Chapters/CreatingLaunchdJobs.html)
