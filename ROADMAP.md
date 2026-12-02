@@ -42,11 +42,12 @@ Usage for redemption. [Codex App Server](https://developers.openai.com/codex/app
    Verify startup after login, status, and removal from a normal signed-in
    desktop account. Document the background-item and notification settings
    users see during setup. [Apple LaunchAgents](https://developer.apple.com/library/archive/documentation/MacOSX/Conceptual/BPSystemStartup/Chapters/CreatingLaunchdJobs.html)
-4. **Add basic alerts on the tested Linux and macOS desktops.** Try the
-   desktop notification service on Linux and an AppleScript notification
-   on macOS. Extend `notify test` to show a sample alert on supported
-   desktops. Record blocked or unavailable delivery in Activity and keep
-   the watcher running. Claude alerts can show the Usage URL as plain text.
+4. **Add basic alerts on the tested Linux and macOS desktops.** The Linux CLI
+   implements `notify test` through `notify-send`. Verify the sample on a
+   graphical desktop, then connect it to Linux deadline reminders. Try
+   an AppleScript notification for the macOS sample. Record blocked or
+   unavailable delivery in Activity and keep the watcher running. Claude
+   alerts can show the Usage URL as plain text.
    [Desktop Notifications Specification](https://specifications.freedesktop.org/notification/latest/) · [AppleScript notifications](https://developer.apple.com/library/archive/documentation/LanguagesUtilities/Conceptual/MacAutomationScriptingGuide/DisplayNotifications.html)
 5. **Publish downloadable builds on GitHub Releases.** Build versioned
    Windows ZIPs and Linux/macOS tarballs with `SHA256SUMS`. Preserve the

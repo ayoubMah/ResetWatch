@@ -106,6 +106,12 @@ remove the service. Linux watcher events appear in Activity and the user
 journal. If your session has no systemd user manager, use `./resetwatch run`
 in a terminal. [systemctl user services](https://www.freedesktop.org/software/systemd/man/latest/systemctl.html)
 
+To try a sample desktop alert, run `./resetwatch notify test` from a signed-in
+graphical Linux session. The command uses `notify-send`, which is available
+in the `libnotify-bin` package on Ubuntu and Debian. Linux deadline events
+continue to appear in Activity and the user journal.
+[Ubuntu libnotify tools](https://packages.ubuntu.com/noble/libnotify-bin) · [notify-send manual](https://manpages.debian.org/bookworm/libnotify-bin/notify-send.1.en.html)
+
 ## Watch in the background on macOS
 
 From your signed-in macOS desktop account, build or install ResetWatch at a

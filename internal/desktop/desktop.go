@@ -18,6 +18,12 @@ func WatcherSupported() bool {
 }
 
 func TestNotification(ctx context.Context) error {
+	if runtime.GOOS == "linux" {
+		return Notify(ctx, notice.Message{
+			Title: "Test notification",
+			Body:  "This is a ResetWatch sample notification.",
+		})
+	}
 	return Notify(ctx, notice.Message{
 		Title:  "Test notification",
 		Body:   "Desktop reminders are ready.",

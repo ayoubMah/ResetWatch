@@ -28,7 +28,7 @@ const usage = `Usage
   resetwatch check                          Check enabled providers read-only
   resetwatch run [--dry-run] [--notify] [--auto-redeem-codex]
   resetwatch watch install|status|uninstall  Manage the sign-in watcher
-  resetwatch notify test                    Send a Windows test notification
+  resetwatch notify test                    Send a desktop test notification
   resetwatch configure [--codex=true|false] [--claude=true|false] [--auto-redeem-codex=true|false]
   resetwatch claude --expires <RFC3339>
   resetwatch claude --clear
@@ -185,7 +185,11 @@ func desktopNotify(ctx context.Context, out io.Writer, args []string) error {
 	if err := desktop.TestNotification(ctx); err != nil {
 		return err
 	}
-	fmt.Fprintln(out, "Test notification sent to Windows. Check your desktop or Notification Center.")
+	if runtime.GOOS == "windows" {
+		fmt.Fprintln(out, "Test notification sent to Windows. Check your desktop or Notification Center.")
+	} else {
+		fmt.Fprintln(out, "Test notification sent. Check your desktop notifications.")
+	}
 	return nil
 }
 
