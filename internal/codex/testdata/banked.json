@@ -1,0 +1,38 @@
+{
+  "accountId": "fixture-account",
+  "rateLimits": {
+    "limitId": "codex",
+    "primary": {"usedPercent": 25, "windowDurationMins": 300},
+    "secondary": {"usedPercent": 85, "windowDurationMins": 10080},
+    "credits": {"hasCredits": true, "balance": "27.50"}
+  },
+  "rateLimitResetCredits": {
+    "availableCount": 3,
+    "credits": [
+      {
+        "id": "fixture-bank-1",
+        "resetType": "codexRateLimits",
+        "status": "available",
+        "grantedAt": 1799000000,
+        "expiresAt": 1800000000,
+        "title": "Full reset (Weekly + 5 hr)",
+        "description": "Refills the weekly and five-hour windows."
+      },
+      {
+        "id": "fixture-bank-2",
+        "resetType": "unknown",
+        "status": "available",
+        "grantedAt": 1799000000,
+        "expiresAt": null,
+        "title": null,
+        "description": null
+      },
+      {
+        "id": "fixture-bank-3",
+        "resetType": "codexRateLimits",
+        "status": "redeeming",
+        "expiresAt": 1800000000
+      }
+    ]
+  }
+}

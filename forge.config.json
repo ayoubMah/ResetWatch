@@ -1,0 +1,158 @@
+{
+  "$schema": "./.forge/forge.schema.json",
+  "version": 1,
+  "goal": "Build ResetWatch, a portable Go CLI and Bubble Tea dashboard for earned Codex resets and manual Claude reminders. Verify safely using fixtures and read-only live checks.",
+  "acceptance": {
+    "tests": true,
+    "coverage": {
+      "min": 70,
+      "file": null
+    },
+    "lint": true,
+    "typecheck": false,
+    "build": true,
+    "benchmarks": {
+      "required": false,
+      "resultsFile": "bench/results.json",
+      "thresholds": []
+    },
+    "security": {
+      "enabled": true,
+      "maxSeverity": "medium",
+      "requireNoSecrets": true,
+      "scanners": [],
+      "ignore": []
+    },
+    "review": {
+      "enabled": true,
+      "maxBlockingFindings": 0
+    }
+  },
+  "commands": {
+    "install": {
+      "command": "go mod download"
+    },
+    "test": {
+      "command": "go test ./..."
+    },
+    "coverage": {
+      "command": "go test -coverpkg resetwatch/... -coverprofile coverage.out ./... && go tool cover -func coverage.out"
+    },
+    "lint": {
+      "command": "go vet ./..."
+    },
+    "typecheck": null,
+    "build": {
+      "command": "go build ./..."
+    },
+    "benchmark": {
+      "command": "go test -bench . -run \"^$\" ./..."
+    }
+  },
+  "models": {
+    "architect": {
+      "model": "opencode/big-pickle",
+      "tier": "reasoning",
+      "fallbacks": [
+        "opencode/nemotron-3.5-super-vl-free",
+        "opencode/longcat-2.5-free"
+      ]
+    },
+    "benchmarker": {
+      "model": "opencode/flint-40b-free",
+      "tier": "fast",
+      "fallbacks": [
+        "opencode/mimo-v2.6-flash-free",
+        "opencode/nemotron-3.5-lightning-free"
+      ]
+    },
+    "designer": {
+      "model": "opencode/longcat-2.5-free",
+      "tier": "reasoning",
+      "fallbacks": [
+        "opencode/big-pickle",
+        "opencode/nemotron-3.5-super-vl-free"
+      ]
+    },
+    "fixer": {
+      "model": "opencode/minimax-m3.1-flash-free",
+      "tier": "fast",
+      "fallbacks": [
+        "opencode/mimo-v2.6-flash-free",
+        "opencode/deepseek-v4.1-flash-free"
+      ]
+    },
+    "implementer": {
+      "model": "opencode/deepseek-v4.1-flash-free",
+      "tier": "balanced",
+      "fallbacks": [
+        "opencode/glm-5.3-flash-free",
+        "opencode/minimax-m3.1-flash-free"
+      ]
+    },
+    "release": {
+      "model": "opencode/inkling-2-small-free",
+      "tier": "fast",
+      "fallbacks": [
+        "opencode/nemotron-3.5-lightning-free",
+        "opencode/mimo-v2.6-flash-free"
+      ]
+    },
+    "reviewer": {
+      "model": "opencode/big-pickle",
+      "tier": "reasoning",
+      "fallbacks": [
+        "opencode/longcat-2.5-free",
+        "opencode/nemotron-3.5-super-vl-free"
+      ]
+    },
+    "security": {
+      "model": "opencode/nemotron-3.5-super-vl-free",
+      "tier": "reasoning",
+      "fallbacks": [
+        "opencode/big-pickle",
+        "opencode/longcat-2.5-free"
+      ]
+    },
+    "tester": {
+      "model": "opencode/glm-5.3-flash-free",
+      "tier": "balanced",
+      "fallbacks": [
+        "opencode/minimax-m3.1-flash-free",
+        "opencode/deepseek-v4.1-flash-free"
+      ]
+    },
+    "triage": {
+      "model": "opencode/nemotron-3.5-lightning-free",
+      "tier": "fast",
+      "fallbacks": [
+        "opencode/inkling-2-small-free",
+        "opencode/flint-40b-free"
+      ]
+    }
+  },
+  "pricing": {},
+  "budget": {
+    "maxUsd": 10,
+    "maxMinutes": 180,
+    "maxIterations": 8,
+    "maxTokens": 0
+  },
+  "loop": {
+    "repairAttempts": 1,
+    "escalateAfter": 2,
+    "stageTimeoutMinutes": 20,
+    "modelRetries": 1
+  },
+  "context": {
+    "maxFiles": 250,
+    "maxDocChars": 6000
+  },
+  "git": {
+    "checkpoint": false
+  },
+  "release": {
+    "enabled": true,
+    "tag": false
+  }
+}

@@ -1,0 +1,15 @@
+.forge/
+node_modules/
+coverage/
+bench/results.json
+dist/
+build/
+target/
+vendor/
+.venv/
+__pycache__/
+*.pyc
+*.log
+.cache/
+/*.exe
+/coverage.out
